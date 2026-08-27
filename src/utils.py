@@ -1,5 +1,6 @@
 import os
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 UPLOAD_DIRECTORY = Path("data/documents")
@@ -8,6 +9,8 @@ UPLOAD_DIRECTORY = Path("data/documents")
 def create_directories():
     os.makedirs("data/documents", exist_ok=True)
     os.makedirs("vectorstore", exist_ok=True)
+    os.makedirs("reports", exist_ok=True)
+    os.makedirs("audio", exist_ok=True)
 
 
 def save_uploaded_file(uploaded_file):
@@ -34,3 +37,14 @@ def clear_vectorstore():
         shutil.rmtree(vectorstore_path)
 
     vectorstore_path.mkdir(parents=True, exist_ok=True)
+
+
+def recent_conversation(messages, limit: int = 6) -> str:
+    selected = messages[-limit:]
+    return "\n".join(
+        f"{message['role'].title()}: {message['content']}" for message in selected
+    )
+
+
+def timestamp() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M")

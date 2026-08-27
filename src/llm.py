@@ -15,7 +15,20 @@ def get_gemini_client():
     return genai.Client(api_key=api_key)
 
 
-def generate_answer(question: str, context: str) -> str:
+def _language_instruction(language: str) -> str:
+    return {
+        "English": "Answer in English.",
+        "Telugu": "Answer in Telugu. Preserve technical terms when needed.",
+        "Hindi": "Answer in Hindi. Preserve technical terms when needed.",
+    }.get(language, "Answer in English.")
+
+
+def generate_answer(
+    question: str,
+    context: str,
+    conversation_history: str = "",
+    language: str = "English",
+) -> str:
     client = get_gemini_client()
 
     prompt = f"""
@@ -27,6 +40,12 @@ If the answer cannot be found in the context, say:
 
 Do not invent facts or use outside knowledge.
 Give a clear and concise answer.
+{_language_instruction(language)}
+
+RECENT CONVERSATION:
+--------------------
+{conversation_history or "No previous conversation."}
+--------------------
 
 CONTEXT:
 --------------------
@@ -48,4 +67,17 @@ ANSWER:
         ),
     )
 
+    return response.text or "The AI did not generate an answer."
+
+
+def generate_text(prompt: str, max_output_tokens: int = 1200) -> str:
+    client = get_gemini_client()
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            temperature=0.2,
+            max_output_tokens=max_output_tokens,
+        ),
+    )
     return response.text or "The AI did not generate an answer."

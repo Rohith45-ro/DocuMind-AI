@@ -1,7 +1,7 @@
 from typing import List, Tuple
 from langchain_core.documents import Document
 
-from src.retriever import retrieve_documents
+from src.retriever import retrieve_documents_with_scores
 from src.llm import generate_answer
 
 
@@ -30,8 +30,14 @@ def generate_rag_response(
     vector_store,
     question: str,
     k: int = 4,
+    conversation_history: str = "",
+    language: str = "English",
 ) -> Tuple[str, List[Document]]:
-    documents = retrieve_documents(vector_store, question, k)
+    scored_documents = retrieve_documents_with_scores(vector_store, question, k)
+    documents = []
+    for document, score in scored_documents:
+        document.metadata["relevance_score"] = round(float(score), 4)
+        documents.append(document)
 
     if not documents:
         return (
@@ -40,6 +46,11 @@ def generate_rag_response(
         )
 
     context = build_context(documents)
-    answer = generate_answer(question, context)
+    answer = generate_answer(
+        question,
+        context,
+        conversation_history=conversation_history,
+        language=language,
+    )
 
     return answer, documents

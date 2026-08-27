@@ -1,6 +1,6 @@
 # DocuMind AI
 
-**A Context-Aware Intelligent Document Assistant Using Python and Retrieval-Augmented Generation**
+**An Intelligent Multimodal Document Assistant for Question Answering, Summarization and Knowledge Assessment Using Retrieval-Augmented Generation**
 
 ## Features
 
@@ -11,7 +11,11 @@
 - FAISS vector search
 - Gemini-powered answers
 - Source/retrieved chunk display
-- Streamlit chat interface
+- Streamlit chat interface with limited conversation memory
+- Short and detailed document summaries
+- Document-grounded multiple-choice quizzes
+- English, Telugu, and Hindi answer prompts
+- WAV speech input, AI voice answers, and PDF reports
 
 ## Setup
 
@@ -46,6 +50,10 @@ GEMINI_API_KEY=your_key_here
 ```powershell
 streamlit run app.py
 ```
+
+Voice transcription accepts WAV recordings and uses Google's speech recognition service. Text-to-speech uses gTTS, so both voice features need network access. The Gemini key is loaded from `GEMINI_API_KEY` in `.env` and is never hardcoded.
+
+Use the sidebar navigation to open Home / Chat, Document Summary, Quiz, or RAG Knowledge. Summaries and quizzes are generated only from retrieved document chunks, and chat passes the six most recent messages to Gemini.
 
 ## RAG workflow
 
